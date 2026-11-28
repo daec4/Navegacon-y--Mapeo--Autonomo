@@ -21,6 +21,7 @@ setup(
     license='Apache-2.0',
     entry_points={
         'console_scripts': [
+            'navegacion = agro_robot.navegacion_node:main',
             'percepcion = agro_robot.percepcion_node:main',
             'control_traccion = agro_robot.control_traccion_node:main',
         ],

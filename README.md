@@ -119,3 +119,56 @@ rqt_graph
 ## Autores
 
 Juan Cruz · Daniel Espinoza · Byron Ortega — ESPOL
+
+## Acción de navegación en ROS 2 Jazzy
+
+La acción `/navegar_plantacion` recibe un destino `(x, y)` en metros y una
+velocidad de crucero. Durante el recorrido informa la distancia restante,
+el porcentaje de avance y el estado de la navegación. Al finalizar devuelve
+si alcanzó la meta, el tiempo transcurrido y cuántas anomalías foliares registró.
+
+La posición se estima a partir de los comandos de movimiento. La recuperación
+ante un obstáculo se demuestra con una parada y un reintento tras la pausa.
+La demo usa una posición simulada y permite comprobar el flujo de la acción.
+
+### Terminal 1 — Compilar e iniciar el servidor
+
+Desde la raíz del repositorio:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+colcon build --packages-up-to agro_robot
+source install/setup.bash
+ros2 run agro_robot navegacion
+```
+
+Para esta prueba, detén primero `robot_agricola.launch.py` si está corriendo.
+El servidor de navegación ya publica los comandos de tracción.
+
+### Terminal 2 — Enviar una meta
+
+Desde la raíz del repositorio:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+ros2 action send_goal /navegar_plantacion \
+  agro_robot_interfaces/action/NavegarPlantacion \
+  "{target_x: 12.0, target_y: 3.0, velocidad_crucero: 0.5}" --feedback
+```
+
+### Terminal 3 — Simular un obstáculo
+
+Desde la raíz del repositorio, ejecuta este comando mientras la meta esté activa:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+ros2 topic pub --once /percepcion/anomalia \
+  agro_robot_interfaces/msg/AnomaliaFoliar \
+  "{obstaculo_detectado: true, x: 2.0, y: 1.0}"
+```
+
+En el feedback, la secuencia esperada es `NAVEGANDO` →
+`RECUPERANDO_OBSTACULO` → `NAVEGANDO`. Si alcanza el destino, el resultado
+final muestra `exito: true`.
